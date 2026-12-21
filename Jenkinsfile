@@ -1,25 +1,30 @@
+
 pipeline {
     agent any
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
             }
         }
 
-        stage('Install Backend Dependencies') {
+        stage('Deploy TravelGo') {
             steps {
-                dir('server') {
-                    sh 'npm ci --omit=dev'
-                }
-            }
-        }
-
-        stage('Build Completed') {
-            steps {
-                echo 'TravelGo dependencies installed successfully!'
+                sh 'sudo /usr/local/bin/deploy-travelgo'
             }
         }
     }
+
+    post {
+        success {
+            echo 'TravelGo deployment successful!'
+        }
+
+        failure {
+            echo 'Deployment failed. Check Console Output.'
+        }
+    }
 }
+
