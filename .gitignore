@@ -1,4 +1,17 @@
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+server/.env
+
+# Node.js dependencies
 node_modules/
-mysql-data/
-**/mysql-data/
+server/node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
