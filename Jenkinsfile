@@ -10,6 +10,16 @@ pipeline {
             }
         }
 
+        stage('Build') {
+            steps {
+                echo 'Installing frontend and backend dependencies...'
+
+                dir('server') {
+                    sh 'npm ci --omit=dev'
+                }
+            }
+        }
+
         stage('Deploy TravelGo') {
             steps {
                 sh 'sudo /usr/local/bin/deploy-travelgo'
