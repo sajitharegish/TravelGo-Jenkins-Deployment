@@ -1,0 +1,59 @@
+
+#!/bin/bash
+set -e
+
+PROJECT="/var/lib/jenkins/workspace/TravelGo-Pipeline"
+APP="/home/ubuntu/projects/TravelGoJenkins/server"
+WEB="/var/www/travelgo"
+
+echo "Starting TravelGo deployment"
+
+# Deploy frontend files
+mkdir -p "$WEB"
+rsync -av --delete "$PROJECT/client/" "$WEB/"
+
+# Deploy backend files
+mkdir -p "$APP"
+rsync -av --delete \
+  --exclude='.env' \
+  "$PROJECT/server/" "$APP/"
+
+# Set backend ownership
+chown -R ubuntu:ubuntu "$APP"
+
+# Set frontend permissions
+chown -R www-data:www-data "$WEB"
+
+# Create Nginx configuration
+cat > /etc/nginx/sites-available/travelgo <<'EOF'
+server {
+    listen 80;
+    server_name _;
+
+    root /var/www/travelgo;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+EOF
+
+# Enable Nginx configuration
+ln -sfn /etc/nginx/sites-available/travelgo /etc/nginx/sites-enabled/travelgo
+
+# Test and reload Nginx
+nginx -t
+systemctl reload nginx
+
+# Restart backend
+systemctl restart travelgo
+
+echo "TravelGo deployment completed successfully!"
+
